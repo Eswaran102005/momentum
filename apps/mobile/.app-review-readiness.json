@@ -4,7 +4,7 @@
   "enforce": false,
   "checks": {
     "demo_account": "todo",
-    "live_backend": "todo",
+    "live_backend": "pass",
     "review_notes": "todo",
     "screenshots_match_build": "todo",
     "account_deletion_device_test": "todo",
@@ -12,12 +12,12 @@
     "iap_reachable_by_reviewer": "n/a"
   },
   "notes": {
-    "demo_account": "Create a verified non-privileged reviewer account on the production HTTPS backend and enter its email + password in Play Console App access instructions.",
-    "live_backend": "Deploy apps/backend behind HTTPS (replacing http://10.234.155.7:4000/api/v1 in production EAS env with https://api.<yourdomain>/api/v1).",
-    "review_notes": "Add step-by-step Play Console App access notes covering OTP login/demo sign-in, Smart Capture AI consent, and swipe actions.",
+    "demo_account": "Create a non-privileged reviewer account on https://momentum-e194.onrender.com and enter its email + password in Play Console App access instructions.",
+    "live_backend": "Deployed on Render at https://momentum-e194.onrender.com (EXPO_PUBLIC_API_URL=https://momentum-e194.onrender.com/api/v1 in eas.json).",
+    "review_notes": "Add step-by-step Play Console App access notes covering demo sign-in, Smart Capture AI consent, and swipe actions.",
     "screenshots_match_build": "Capture phone screenshots from the 1.0.0 build showing Home, Smart Capture, Inbox, Plan, and Profile (no splash/login-only screenshots).",
     "account_deletion_device_test": "In-app Profile -> Privacy -> Delete Account & Data and web GET/POST /delete-account are implemented; verify end-to-end on production MongoDB before submission.",
-    "privacy_labels_match_runtime": "Use Data Safety declaration table in docs/PLAY-STORE-COMPLIANCE-AUDIT.md matching MongoDB, Gemini AI (on consent), and Nodemailer SMTP.",
+    "privacy_labels_match_runtime": "Use Data Safety declaration table in docs/PLAY-STORE-COMPLIANCE-AUDIT.md matching MongoDB and Gemini AI (on consent).",
     "iap_reachable_by_reviewer": "N/A. MOMENTUM 1.0.0 ships all features free with no Google Play Billing SKUs or paid tiers active."
   }
 }

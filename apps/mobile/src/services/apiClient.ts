@@ -42,7 +42,7 @@ export class ApiClientError extends Error {
 
 export function getApiBaseUrl(): string {
   const configured = process.env.EXPO_PUBLIC_API_URL?.trim();
-  return configured || 'http://localhost:4000/api/v1';
+  return configured || 'https://momentum-e194.onrender.com/api/v1';
 }
 
 async function getBearerToken(): Promise<string> {

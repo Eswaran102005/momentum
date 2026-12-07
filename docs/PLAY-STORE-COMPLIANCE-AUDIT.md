@@ -55,9 +55,9 @@ Declare these exact items in Google Play Console (**App content → Data safety*
 
 ## 4. Remaining Manual Pre-Submission Release Gate (Must Complete Before Submitting to Play Console)
 
-1. **Deploy Production Backend Over HTTPS:**
-   - Replace `EXPO_PUBLIC_API_URL=http://10.234.155.7:4000/api/v1` in production EAS environment (`eas secret:create` or `eas.json` env) with your live TLS backend URL (`https://api.<yourdomain>.com/api/v1`). Android releases block cleartext HTTP traffic by default.
-   - Verify `https://api.<yourdomain>.com/privacy`, `/terms`, and `/delete-account` load cleanly over HTTPS and paste those URLs into Play Console **Store listing** & **Data safety**.
+1. **Production Backend Over HTTPS (Configured):**
+   - Production Render URL configured in `apps/mobile/eas.json`: `EXPO_PUBLIC_API_URL=https://momentum-e194.onrender.com/api/v1`.
+   - Verify `https://momentum-e194.onrender.com/privacy`, `https://momentum-e194.onrender.com/terms`, and `https://momentum-e194.onrender.com/delete-account` load cleanly over HTTPS and paste those URLs into Play Console **Store listing** & **Data safety**.
 2. **Generate Production Upload Key / Build Signed AAB:**
    - Run `eas build --platform android --profile production` (recommended — EAS manages Play App Signing upload keystore automatically), or provide a release upload keystore via `MOMENTUM_UPLOAD_STORE_FILE` / `MOMENTUM_UPLOAD_STORE_PASSWORD` in Gradle.
    - Never upload an APK/AAB signed with `debug.keystore`.
