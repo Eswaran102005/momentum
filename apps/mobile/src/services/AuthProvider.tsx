@@ -1,7 +1,6 @@
-import type { LocalAuthResponse } from '@momentum/shared';
 import { getCalendars, getLocales } from 'expo-localization';
 import type { User } from 'firebase/auth';
-import { onAuthStateChanged, signInWithCustomToken, signOut as firebaseSignOut } from 'firebase/auth';
+import { onAuthStateChanged, signOut as firebaseSignOut } from 'firebase/auth';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { apiClient, ApiClientError } from '../services/apiClient';
 import { getFirebaseAuth, isFirebaseConfigured } from '../services/firebase';
@@ -16,7 +15,6 @@ interface AuthContextValue {
   sessionError: string | null;
   signInLocal: (email: string, password: string) => Promise<void>;
   signUpLocal: (displayName: string, email: string, password: string) => Promise<void>;
-  establishSessionFromAuthResult: (res: LocalAuthResponse) => Promise<void>;
   refreshSession: () => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -43,7 +41,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const setUserProfile = useAppStore((s) => s.setUserProfile);
   const setIsOffline = useAppStore((s) => s.setIsOffline);
-  const clearPendingRegistration = useAppStore((s) => s.clearPendingRegistration);
   const resetSessionState = useAppStore((s) => s.resetSessionState);
 
   const syncFirebaseSession = useCallback(
@@ -161,24 +158,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [setIsOffline, setUserProfile]
   );
 
-  const establishSessionFromAuthResult = useCallback(
-    async (res: LocalAuthResponse) => {
-      if (res.customToken && firebaseEnabled) {
-        const auth = getFirebaseAuth();
-        if (auth) {
-          await signInWithCustomToken(auth, res.customToken);
-        }
-      }
-      await tokenStorage.setAccessToken(res.accessToken);
-      setUserProfile(res.user);
-      clearPendingRegistration();
-      setHasLocalToken(true);
-      setIsOffline(false);
-      setSessionError(null);
-    },
-    [clearPendingRegistration, firebaseEnabled, setIsOffline, setUserProfile]
-  );
-
   const refreshSession = useCallback(async () => {
     if (firebaseEnabled && firebaseUser) {
       await syncFirebaseSession(firebaseUser);
@@ -210,13 +189,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       sessionError,
       signInLocal,
       signUpLocal,
-      establishSessionFromAuthResult,
       refreshSession,
       signOut,
     }),
     [
       authMode,
-      establishSessionFromAuthResult,
       firebaseUser,
       isAuthenticated,
       isInitializing,

@@ -15,10 +15,6 @@ import type {
 import { conflict } from '../errors/AppError.js';
 import { AuditLogModel } from '../models/AuditLog.js';
 import { CaptureModel, toCaptureItem } from '../models/Capture.js';
-import {
-  PendingRegistrationModel,
-  type PendingRegistrationDocument,
-} from '../models/PendingRegistration.js';
 import { TaskModel, toTask, type TaskSchemaType } from '../models/Task.js';
 import { UserModel, toUserProfile } from '../models/User.js';
 import type {
@@ -26,12 +22,9 @@ import type {
   CreateLocalUserInput,
   IAuditLogRepository,
   ICaptureRepository,
-  IPendingRegistrationRepository,
   ITaskRepository,
   IUserRepository,
   LocalAuthRecord,
-  PendingRegistrationRecord,
-  UpsertPendingRegistrationInput,
   UpsertUserInput,
 } from './types.js';
 
@@ -425,139 +418,6 @@ export class MongoCaptureRepository implements ICaptureRepository {
     doc.status = 'discarded';
     await doc.save();
     return toCaptureItem(doc);
-  }
-}
-
-function toPendingRegistrationRecord(
-  doc: PendingRegistrationDocument
-): PendingRegistrationRecord {
-  return {
-    id: doc._id.toString(),
-    email: doc.email,
-    fullName: doc.fullName,
-    passwordHash: doc.passwordHash,
-    otpHash: doc.otpHash ?? null,
-    otpSalt: doc.otpSalt ?? null,
-    expiresAt: doc.expiresAt,
-    resendAvailableAt: doc.resendAvailableAt,
-    attempts: doc.attempts,
-    resendCount: doc.resendCount,
-    verificationStatus: doc.verificationStatus,
-    verificationTokenHash: doc.verificationTokenHash ?? null,
-    verificationTokenExpiresAt: doc.verificationTokenExpiresAt ?? null,
-    timezone: doc.timezone,
-    locale: doc.locale,
-    cleanupAt: doc.cleanupAt,
-    createdAt: doc.createdAt,
-  };
-}
-
-export class MongoPendingRegistrationRepository implements IPendingRegistrationRepository {
-  async findByEmail(email: string): Promise<PendingRegistrationRecord | null> {
-    const normalizedEmail = email.trim().toLowerCase();
-    const doc = await PendingRegistrationModel.findOne({ email: normalizedEmail }).select(
-      '+passwordHash +otpHash +otpSalt +verificationTokenHash'
-    );
-    return doc ? toPendingRegistrationRecord(doc) : null;
-  }
-
-  async findByVerificationTokenHash(
-    tokenHash: string
-  ): Promise<PendingRegistrationRecord | null> {
-    const doc = await PendingRegistrationModel.findOne({
-      verificationTokenHash: tokenHash,
-    }).select('+passwordHash +otpHash +otpSalt +verificationTokenHash');
-    return doc ? toPendingRegistrationRecord(doc) : null;
-  }
-
-  async upsertPending(
-    input: UpsertPendingRegistrationInput
-  ): Promise<PendingRegistrationRecord> {
-    const normalizedEmail = input.email.trim().toLowerCase();
-    const doc = await PendingRegistrationModel.findOneAndUpdate(
-      { email: normalizedEmail },
-      {
-        $set: {
-          email: normalizedEmail,
-          fullName: input.fullName,
-          passwordHash: input.passwordHash,
-          otpHash: input.otpHash,
-          otpSalt: input.otpSalt,
-          expiresAt: input.expiresAt,
-          resendAvailableAt: input.resendAvailableAt,
-          attempts: 0,
-          resendCount: input.resendCount,
-          verificationStatus: 'pending',
-          verificationTokenHash: null,
-          verificationTokenExpiresAt: null,
-          timezone: input.timezone,
-          locale: input.locale,
-          cleanupAt: input.cleanupAt,
-        },
-      },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
-    ).select('+passwordHash +otpHash +otpSalt +verificationTokenHash');
-
-    return toPendingRegistrationRecord(doc);
-  }
-
-  async clearResendCooldown(email: string): Promise<void> {
-    const normalizedEmail = email.trim().toLowerCase();
-    await PendingRegistrationModel.updateOne(
-      { email: normalizedEmail },
-      { $set: { resendAvailableAt: new Date(0) } }
-    );
-  }
-
-  async incrementAttempts(
-    email: string,
-    lock = false
-  ): Promise<PendingRegistrationRecord | null> {
-    const normalizedEmail = email.trim().toLowerCase();
-    const doc = await PendingRegistrationModel.findOneAndUpdate(
-      { email: normalizedEmail },
-      {
-        $inc: { attempts: 1 },
-        ...(lock ? { $set: { verificationStatus: 'locked', otpHash: null, otpSalt: null } } : {}),
-      },
-      { new: true }
-    ).select('+passwordHash +otpHash +otpSalt +verificationTokenHash');
-    return doc ? toPendingRegistrationRecord(doc) : null;
-  }
-
-  async markExpired(email: string): Promise<void> {
-    const normalizedEmail = email.trim().toLowerCase();
-    await PendingRegistrationModel.updateOne(
-      { email: normalizedEmail },
-      { $set: { verificationStatus: 'expired', otpHash: null, otpSalt: null } }
-    );
-  }
-
-  async markVerified(
-    email: string,
-    input: { verificationTokenHash: string; verificationTokenExpiresAt: Date; cleanupAt: Date }
-  ): Promise<PendingRegistrationRecord | null> {
-    const normalizedEmail = email.trim().toLowerCase();
-    const doc = await PendingRegistrationModel.findOneAndUpdate(
-      { email: normalizedEmail },
-      {
-        $set: {
-          verificationStatus: 'verified',
-          otpHash: null,
-          otpSalt: null,
-          verificationTokenHash: input.verificationTokenHash,
-          verificationTokenExpiresAt: input.verificationTokenExpiresAt,
-          cleanupAt: input.cleanupAt,
-        },
-      },
-      { new: true }
-    ).select('+passwordHash +otpHash +otpSalt +verificationTokenHash');
-    return doc ? toPendingRegistrationRecord(doc) : null;
-  }
-
-  async deleteByEmail(email: string): Promise<void> {
-    const normalizedEmail = email.trim().toLowerCase();
-    await PendingRegistrationModel.deleteOne({ email: normalizedEmail });
   }
 }
 

@@ -4,7 +4,6 @@ import {
   type AuthSessionResponse,
   type CaptureItem,
   type CaptureListResponse,
-  type CompleteRegistrationRequest,
   type ConfirmCaptureRequest,
   type ConfirmCaptureResponse,
   type CreateCaptureRequest,
@@ -16,9 +15,6 @@ import {
   type PresignUploadRequest,
   type PresignUploadResponse,
   type RegisterRequest,
-  type RequestRegistrationOtpRequest,
-  type RequestRegistrationOtpResponse,
-  type ResendRegistrationOtpRequest,
   type SessionBootstrapRequest,
   type Task,
   type TaskListResponse,
@@ -26,8 +22,6 @@ import {
   type UpdateProfileRequest,
   type UpdateTaskRequest,
   type UserProfile,
-  type VerifyRegistrationOtpRequest,
-  type VerifyRegistrationOtpResponse,
 } from '@momentum/shared';
 import { File, UploadType } from 'expo-file-system';
 import { Platform } from 'react-native';
@@ -132,56 +126,6 @@ export const apiClient = {
   register(payload: RegisterRequest): Promise<LocalAuthResponse> {
     return requestJson<LocalAuthResponse>(
       '/auth/register',
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      },
-      { requireAuth: false }
-    );
-  },
-
-  requestRegistrationOtp(
-    payload: RequestRegistrationOtpRequest
-  ): Promise<RequestRegistrationOtpResponse> {
-    return requestJson<RequestRegistrationOtpResponse>(
-      '/auth/register/request-otp',
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      },
-      { requireAuth: false }
-    );
-  },
-
-  resendRegistrationOtp(
-    payload: ResendRegistrationOtpRequest
-  ): Promise<RequestRegistrationOtpResponse> {
-    return requestJson<RequestRegistrationOtpResponse>(
-      '/auth/resend-otp',
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      },
-      { requireAuth: false }
-    );
-  },
-
-  verifyRegistrationOtp(
-    payload: VerifyRegistrationOtpRequest
-  ): Promise<VerifyRegistrationOtpResponse> {
-    return requestJson<VerifyRegistrationOtpResponse>(
-      '/auth/register/verify-otp',
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      },
-      { requireAuth: false }
-    );
-  },
-
-  completeRegistration(payload: CompleteRegistrationRequest): Promise<LocalAuthResponse> {
-    return requestJson<LocalAuthResponse>(
-      '/auth/register/complete',
       {
         method: 'POST',
         body: JSON.stringify(payload),

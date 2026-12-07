@@ -47,56 +47,6 @@ export interface IUserRepository {
   softDeleteUser(userId: string): Promise<boolean>;
 }
 
-export type PendingVerificationStatus = 'pending' | 'verified' | 'expired' | 'locked';
-
-export interface PendingRegistrationRecord {
-  id: string;
-  email: string;
-  fullName: string;
-  passwordHash: string;
-  otpHash: string | null;
-  otpSalt: string | null;
-  expiresAt: Date;
-  resendAvailableAt: Date;
-  attempts: number;
-  resendCount: number;
-  verificationStatus: PendingVerificationStatus;
-  verificationTokenHash: string | null;
-  verificationTokenExpiresAt: Date | null;
-  timezone: string;
-  locale: string;
-  cleanupAt: Date;
-  createdAt: Date;
-}
-
-export interface UpsertPendingRegistrationInput {
-  email: string;
-  fullName: string;
-  passwordHash: string;
-  otpHash: string;
-  otpSalt: string;
-  expiresAt: Date;
-  resendAvailableAt: Date;
-  resendCount: number;
-  timezone: string;
-  locale: string;
-  cleanupAt: Date;
-}
-
-export interface IPendingRegistrationRepository {
-  findByEmail(email: string): Promise<PendingRegistrationRecord | null>;
-  findByVerificationTokenHash(tokenHash: string): Promise<PendingRegistrationRecord | null>;
-  upsertPending(input: UpsertPendingRegistrationInput): Promise<PendingRegistrationRecord>;
-  clearResendCooldown(email: string): Promise<void>;
-  incrementAttempts(email: string, lock?: boolean): Promise<PendingRegistrationRecord | null>;
-  markExpired(email: string): Promise<void>;
-  markVerified(
-    email: string,
-    input: { verificationTokenHash: string; verificationTokenExpiresAt: Date; cleanupAt: Date }
-  ): Promise<PendingRegistrationRecord | null>;
-  deleteByEmail(email: string): Promise<void>;
-}
-
 export interface ITaskRepository {
   listByOwner(ownerId: string, query: TaskListQuery): Promise<{ tasks: Task[]; total: number }>;
   create(ownerId: string, input: CreateTaskRequest): Promise<Task>;

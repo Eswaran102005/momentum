@@ -13,7 +13,6 @@ import { requestIdMiddleware } from './middleware/requestId.js';
 import type {
   IAuditLogRepository,
   ICaptureRepository,
-  IPendingRegistrationRepository,
   ITaskRepository,
   IUserRepository,
 } from './repositories/types.js';
@@ -26,7 +25,6 @@ import { createMeRouter } from './routes/me.js';
 import { createTasksRouter } from './routes/tasks.js';
 import { createUploadsRouter } from './routes/uploads.js';
 import type { IAiExtractor } from './services/aiExtractor.js';
-import type { IEmailService } from './services/emailService.js';
 import type { IFirebaseAccountProvisioner, TokenVerifier } from './services/firebaseAdmin.js';
 import type { IStorageService } from './services/s3Storage.js';
 
@@ -37,12 +35,10 @@ export interface AppDependencies {
   isFirebaseConfigured?: boolean;
   firebaseProvisioner?: IFirebaseAccountProvisioner;
   userRepo: IUserRepository;
-  pendingRegistrationRepo?: IPendingRegistrationRepository;
   taskRepo: ITaskRepository;
   captureRepo: ICaptureRepository;
   auditRepo: IAuditLogRepository;
   aiExtractor: IAiExtractor;
-  emailService?: IEmailService;
   storageService: IStorageService;
   getDatabaseStatus: () => DatabaseCheckState;
   version?: string;
@@ -118,19 +114,6 @@ export function createApp(deps: AppDependencies): Express {
     },
   });
 
-  const otpLimiter = rateLimit({
-    windowMs: deps.env.rateLimitWindowMs,
-    max: deps.env.otpRateLimitMaxRequests,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: {
-      error: {
-        code: 'RATE_LIMITED',
-        message: 'Too many verification code requests from this IP. Please try again later.',
-      },
-    },
-  });
-
   app.use('/api/v1', generalLimiter);
 
   const authenticate = requireAuthenticatedUser(deps.tokenVerifier, deps.userRepo);
@@ -153,14 +136,10 @@ export function createApp(deps: AppDependencies): Express {
     createAuthRouter({
       tokenVerifier: deps.tokenVerifier,
       userRepo: deps.userRepo,
-      pendingRegistrationRepo: deps.pendingRegistrationRepo,
-      emailService: deps.emailService,
       firebaseProvisioner: deps.firebaseProvisioner,
       auditRepo: deps.auditRepo,
       jwtSecret: deps.env.jwtSecret,
-      otpHmacSecret: deps.env.otpHmacSecret,
       jwtExpiresInSeconds: deps.env.jwtExpiresInSeconds,
-      otpRateLimiter: otpLimiter,
     })
   );
 

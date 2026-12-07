@@ -159,11 +159,11 @@ export function createLegalRouter(deps: LegalRouterDeps): Router {
       <ul>
         <li><strong>Account Information:</strong> Your full name, email address, timezone, locale, and theme preferences provided during registration and onboarding.</li>
         <li><strong>User Content:</strong> Tasks, reminders, shared space notes, and optional Smart Capture uploads (text, voice memos, photos, or PDFs you explicitly select).</li>
-        <li><strong>Authentication & Security Data:</strong> Passwords and OTP verification codes are cryptographically hashed and never stored in plaintext. Session tokens are stored on your device using Android Keystore / Expo SecureStore.</li>
+        <li><strong>Authentication & Security Data:</strong> Passwords are cryptographically hashed and never stored in plaintext. Session tokens are stored on your device using Android Keystore / Expo SecureStore.</li>
       </ul>
       <h2>2. How We Use Your Data</h2>
       <ul>
-        <li>To authenticate your account via email verification and maintain your personal task workspace.</li>
+        <li>To authenticate your account and maintain your personal task workspace.</li>
         <li><strong>AI Processing (Opt-In):</strong> Only after you accept the AI Extraction Consent prompt and submit a Smart Capture, the selected text or file is transmitted over HTTPS to Google Gemini to propose tasks and summaries. Nothing is saved or scheduled without your review.</li>
         <li>We do not display third-party ads or sell your personal data.</li>
       </ul>
@@ -187,11 +187,11 @@ export function createLegalRouter(deps: LegalRouterDeps): Router {
       `
       <p>By creating an account or using MOMENTUM, you agree to these Terms of Service.</p>
       <h2>1. Eligibility & Account Security</h2>
-      <p>You must provide an accurate email address verified by one-time passcode and safeguard your password and authentication credentials.</p>
+      <p>You must provide an accurate email address and safeguard your password and authentication credentials.</p>
       <h2>2. User Content & Confirmation-First AI</h2>
       <p>You retain ownership of all tasks, notes, audio, images, and PDFs you upload. AI-extracted suggestions are informational proposals that wait for your confirmation before saving.</p>
       <h2>3. Acceptable Use</h2>
-      <p>You agree not to abuse OTP endpoints, attempt unauthorized access, or upload unlawful material.</p>
+      <p>You agree not to abuse authentication endpoints, attempt unauthorized access, or upload unlawful material.</p>
       <h2>4. Termination</h2>
       <p>You may delete your account at any time in the app or on the <a href="/delete-account">Account Deletion Page</a>.</p>
       <h2>5. Contact</h2>

@@ -133,9 +133,6 @@ export default function ProfileScreen() {
                   label={`${userProfile?.subscriptionTier ?? 'free'} plan`}
                   tone="burgundy"
                 />
-                {userProfile?.emailVerified ? (
-                  <StatusBadge label="Email verified" tone="success" dot />
-                ) : null}
                 <StatusBadge label={userProfile?.timezone ?? 'UTC'} tone="navy" />
               </View>
             </View>

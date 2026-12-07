@@ -7,12 +7,10 @@ import { createLogger } from './config/logger.js';
 import {
   MongoAuditLogRepository,
   MongoCaptureRepository,
-  MongoPendingRegistrationRepository,
   MongoTaskRepository,
   MongoUserRepository,
 } from './repositories/mongoRepositories.js';
 import { GeminiAiExtractor } from './services/aiExtractor.js';
-import { TransactionalEmailService } from './services/emailService.js';
 import { CompositeTokenVerifier, FirebaseTokenVerifier } from './services/firebaseAdmin.js';
 import { LocalDiskStorageService, S3StorageService } from './services/s3Storage.js';
 
@@ -23,24 +21,9 @@ async function main(): Promise<void> {
   const firebaseVerifier = new FirebaseTokenVerifier(env, logger);
   const tokenVerifier = new CompositeTokenVerifier(firebaseVerifier, env.jwtSecret);
   const userRepo = new MongoUserRepository();
-  const pendingRegistrationRepo = new MongoPendingRegistrationRepository();
   const taskRepo = new MongoTaskRepository();
   const captureRepo = new MongoCaptureRepository();
   const auditRepo = new MongoAuditLogRepository();
-  const emailService = new TransactionalEmailService(env, logger);
-
-  if (emailService.isConfigured()) {
-    void emailService
-      .verifyConnection()
-      .then(() => {
-        logger.info({ host: env.smtpHost, port: env.smtpPort }, 'SMTP email transport verified');
-      })
-      .catch((err) => {
-        logger.warn({ err }, 'SMTP email transport could not be verified at startup');
-      });
-  } else {
-    logger.warn('SMTP email transport is not configured; email OTP delivery will return 503');
-  }
   const s3Storage = new S3StorageService(env);
   const storageService = s3Storage.isConfigured()
     ? s3Storage
@@ -75,12 +58,10 @@ async function main(): Promise<void> {
     isFirebaseConfigured: firebaseVerifier.isConfigured(),
     firebaseProvisioner: firebaseVerifier,
     userRepo,
-    pendingRegistrationRepo,
     taskRepo,
     captureRepo,
     auditRepo,
     aiExtractor,
-    emailService,
     storageService,
     getDatabaseStatus,
   });

@@ -17,20 +17,7 @@ const EnvSchema = z.object({
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1000).default(15 * 60 * 1000),
   RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().min(1).default(300),
   AUTH_RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().min(1).default(40),
-  OTP_RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().min(1).default(15),
   AI_RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().min(1).default(30),
-  OTP_HMAC_SECRET: z.string().optional().default(''),
-  EMAIL_PROVIDER: z.enum(['smtp', 'auto', 'disabled']).default('smtp'),
-  EMAIL_FROM: z.string().optional().default(''),
-  SMTP_FROM: z.string().optional().default(''),
-  SMTP_HOST: z.string().optional().default(''),
-  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
-  SMTP_SECURE: z
-    .enum(['true', 'false', '1', '0', ''])
-    .optional()
-    .default('false'),
-  SMTP_USER: z.string().optional().default(''),
-  SMTP_PASS: z.string().optional().default(''),
   GEMINI_API_KEY: z.string().optional().default(''),
   GEMINI_MODEL: z.string().optional().default('gemini-2.5-flash'),
   S3_BUCKET: z.string().optional().default(''),
@@ -54,16 +41,7 @@ export interface AppEnv {
   rateLimitWindowMs: number;
   rateLimitMaxRequests: number;
   authRateLimitMaxRequests: number;
-  otpRateLimitMaxRequests: number;
   aiRateLimitMaxRequests: number;
-  otpHmacSecret: string;
-  emailProvider: 'smtp' | 'auto' | 'disabled';
-  emailFrom: string;
-  smtpHost: string;
-  smtpPort: number;
-  smtpSecure: boolean;
-  smtpUser: string;
-  smtpPass: string;
   geminiApiKey: string;
   geminiModel: string;
   s3Bucket: string;
@@ -103,16 +81,7 @@ export function loadEnv(raw: NodeJS.ProcessEnv = process.env): AppEnv {
     rateLimitWindowMs: parsed.RATE_LIMIT_WINDOW_MS,
     rateLimitMaxRequests: parsed.RATE_LIMIT_MAX_REQUESTS,
     authRateLimitMaxRequests: parsed.AUTH_RATE_LIMIT_MAX_REQUESTS,
-    otpRateLimitMaxRequests: parsed.OTP_RATE_LIMIT_MAX_REQUESTS,
     aiRateLimitMaxRequests: parsed.AI_RATE_LIMIT_MAX_REQUESTS,
-    otpHmacSecret: parsed.OTP_HMAC_SECRET.trim() || parsed.JWT_SECRET,
-    emailProvider: parsed.EMAIL_PROVIDER,
-    emailFrom: parsed.EMAIL_FROM.trim() || parsed.SMTP_FROM.trim(),
-    smtpHost: parsed.SMTP_HOST.trim(),
-    smtpPort: parsed.SMTP_PORT,
-    smtpSecure: parsed.SMTP_SECURE === 'true' || parsed.SMTP_SECURE === '1',
-    smtpUser: parsed.SMTP_USER.trim(),
-    smtpPass: parsed.SMTP_PASS.trim(),
     geminiApiKey: parsed.GEMINI_API_KEY.trim(),
     geminiModel: parsed.GEMINI_MODEL.trim() || 'gemini-2.5-flash',
     s3Bucket: parsed.S3_BUCKET.trim(),

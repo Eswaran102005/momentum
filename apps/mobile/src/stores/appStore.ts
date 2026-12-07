@@ -10,16 +10,6 @@ import type {
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-export interface PendingRegistrationSession {
-  email: string;
-  maskedEmail: string;
-  fullName: string;
-  expiresAt: string;
-  resendAvailableAt: string;
-  verificationToken?: string | null;
-  verificationTokenExpiresAt?: string | null;
-}
-
 export interface OfflinePendingCapture {
   id: string;
   sourceType: SmartCaptureSourceType;
@@ -63,13 +53,10 @@ interface AppState {
   offlineTasks: Task[];
   offlineCaptures: OfflinePendingCapture[];
   sharedSpaces: SharedSpace[];
-  pendingRegistration: PendingRegistrationSession | null;
   isOffline: boolean;
   setHasCompletedIntro: (completed: boolean) => void;
   setThemePreference: (preference: ThemePreference) => void;
   setUserProfile: (profile: UserProfile | null) => void;
-  setPendingRegistration: (pending: PendingRegistrationSession | null) => void;
-  clearPendingRegistration: () => void;
   setCachedDashboard: (dashboard: DashboardResponse | null) => void;
   setCachedTasks: (tasks: Task[]) => void;
   addOfflineTask: (task: Task) => void;
@@ -96,13 +83,10 @@ export const useAppStore = create<AppState>()(
       offlineTasks: [],
       offlineCaptures: [],
       sharedSpaces: [],
-      pendingRegistration: null,
       isOffline: false,
       setHasCompletedIntro: (hasCompletedIntro) => set({ hasCompletedIntro }),
       setThemePreference: (themePreference) => set({ themePreference }),
       setUserProfile: (userProfile) => set({ userProfile }),
-      setPendingRegistration: (pendingRegistration) => set({ pendingRegistration }),
-      clearPendingRegistration: () => set({ pendingRegistration: null }),
       setCachedDashboard: (cachedDashboard) => set({ cachedDashboard }),
       setCachedTasks: (cachedTasks) => set({ cachedTasks }),
       addOfflineTask: (task) =>
@@ -187,9 +171,8 @@ export const useAppStore = create<AppState>()(
           offlineTasks: [],
           offlineCaptures: [],
           sharedSpaces: [],
-          pendingRegistration: null,
         }),
-    }),
+      }),
     {
       name: 'momentum-app-store-v1',
       storage: createJSONStorage(() => AsyncStorage),
@@ -202,7 +185,6 @@ export const useAppStore = create<AppState>()(
         offlineTasks: state.offlineTasks,
         offlineCaptures: state.offlineCaptures,
         sharedSpaces: state.sharedSpaces,
-        pendingRegistration: state.pendingRegistration,
       }),
     }
   )

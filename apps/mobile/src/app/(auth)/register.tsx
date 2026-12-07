@@ -1,6 +1,6 @@
 import { evaluatePasswordStrength, SPACING, TYPOGRAPHY } from '@momentum/shared';
-import { getCalendars, getLocales } from 'expo-localization';
-import { Link, useRouter } from 'expo-router';
+import { Link } from 'expo-router';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { ShieldCheck } from 'lucide-react-native';
 import React, { useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -10,18 +10,17 @@ import { Card } from '../../components/ui/Card';
 import { PrimaryButton } from '../../components/ui/PrimaryButton';
 import { ScreenContainer } from '../../components/ui/ScreenContainer';
 import { TextField } from '../../components/ui/TextField';
-import { apiClient, ApiClientError } from '../../services/apiClient';
-import { useAppStore } from '../../stores/appStore';
+import { ApiClientError } from '../../services/apiClient';
+import { useAuth } from '../../services/AuthProvider';
+import { getFirebaseAuth } from '../../services/firebase';
 import { useTheme } from '../../theme/ThemeProvider';
 import { mapFirebaseAuthError, RegisterFormSchema } from '../../utils/authValidation';
-import { ephemeralRegistration } from '../../utils/ephemeralRegistration';
 
 type RegisterField = 'fullName' | 'email' | 'password' | 'confirmPassword';
 
 export default function RegisterScreen() {
   const { theme } = useTheme();
-  const router = useRouter();
-  const setPendingRegistration = useAppStore((s) => s.setPendingRegistration);
+  const { authMode, signUpLocal, refreshSession } = useAuth();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -83,31 +82,26 @@ export default function RegisterScreen() {
     setSubmitError(null);
 
     try {
-      const calendar = getCalendars()[0];
-      const locale = getLocales()[0];
       const normalizedEmail = validation.data.email.trim().toLowerCase();
+      const trimmedName = validation.data.fullName.trim();
 
-      const res = await apiClient.requestRegistrationOtp({
-        fullName: validation.data.fullName.trim(),
-        email: normalizedEmail,
-        password: validation.data.password,
-        confirmPassword: validation.data.confirmPassword,
-        timezone: calendar?.timeZone ?? 'UTC',
-        locale: locale?.languageTag ?? 'en',
-      });
-
-      ephemeralRegistration.setPassword(validation.data.password);
-      setPendingRegistration({
-        email: normalizedEmail,
-        maskedEmail: res.maskedEmail,
-        fullName: validation.data.fullName.trim(),
-        expiresAt: res.expiresAt,
-        resendAvailableAt: new Date(Date.now() + res.cooldownSeconds * 1000).toISOString(),
-        verificationToken: null,
-        verificationTokenExpiresAt: null,
-      });
-
-      router.push('/verify-email');
+      if (authMode === 'firebase') {
+        const auth = getFirebaseAuth();
+        if (!auth) {
+          throw new Error('Firebase authentication is unavailable.');
+        }
+        const cred = await createUserWithEmailAndPassword(
+          auth,
+          normalizedEmail,
+          validation.data.password
+        );
+        if (trimmedName) {
+          await updateProfile(cred.user, { displayName: trimmedName });
+          await refreshSession();
+        }
+      } else {
+        await signUpLocal(trimmedName, normalizedEmail, validation.data.password);
+      }
     } catch (err) {
       if (err instanceof ApiClientError && err.code === 'NETWORK_ERROR') {
         setSubmitError(
@@ -132,7 +126,7 @@ export default function RegisterScreen() {
               <View style={[styles.verifiedBadge, { backgroundColor: theme.colors.accentSurface }]}>
                 <ShieldCheck size={13} color={theme.colors.accent} />
                 <Text style={[styles.badgeText, { color: theme.colors.accent }]}>
-                  Email Verified Security
+                  Private Workspace
                 </Text>
               </View>
             </View>
@@ -140,8 +134,7 @@ export default function RegisterScreen() {
               Create your account
             </Text>
             <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-              We&apos;ll send a 6-digit verification code to confirm your email before activating your
-              workspace.
+              Enter your name, email, and password to start organizing your tasks right away.
             </Text>
           </View>
 
@@ -228,7 +221,7 @@ export default function RegisterScreen() {
             ) : null}
 
             <PrimaryButton
-              label={loading ? 'Sending verification code...' : 'Create Account'}
+              label={loading ? 'Creating account...' : 'Create Account'}
               onPress={() => void handleCreateAccount()}
               loading={loading}
               disabled={!canSubmit}

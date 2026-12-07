@@ -9,7 +9,7 @@ import { useFonts } from 'expo-font';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -34,15 +34,11 @@ function NavigationGate() {
   const { theme } = useTheme();
   const { isAuthenticated, isInitializing } = useAuth();
   const hasCompletedIntro = useAppStore((s) => s.hasCompletedIntro);
-  const pendingRegistration = useAppStore((s) => s.pendingRegistration);
-  const clearPendingRegistration = useAppStore((s) => s.clearPendingRegistration);
-  const restoredPendingRef = useRef(false);
 
   useEffect(() => {
     if (isInitializing) return;
 
     const firstSegment = segments[0];
-    const secondSegment = segments[1];
     const inOnboarding = firstSegment === '(onboarding)';
     const inAuth = firstSegment === '(auth)';
 
@@ -54,18 +50,6 @@ function NavigationGate() {
     }
 
     if (!isAuthenticated) {
-      if (pendingRegistration && !restoredPendingRef.current) {
-        restoredPendingRef.current = true;
-        const expiresAtMs = new Date(pendingRegistration.expiresAt).getTime();
-        const withinRestoreWindow = Number.isFinite(expiresAtMs) && Date.now() - expiresAtMs < 60 * 60 * 1000;
-        if (withinRestoreWindow) {
-          if (secondSegment !== 'verify-email') {
-            router.replace('/verify-email');
-          }
-          return;
-        }
-        clearPendingRegistration();
-      }
       if (!inAuth) {
         router.replace('/(auth)/sign-in');
       }
@@ -75,15 +59,7 @@ function NavigationGate() {
     if (inOnboarding || inAuth || !firstSegment) {
       router.replace('/(tabs)');
     }
-  }, [
-    clearPendingRegistration,
-    hasCompletedIntro,
-    isAuthenticated,
-    isInitializing,
-    pendingRegistration,
-    router,
-    segments,
-  ]);
+  }, [hasCompletedIntro, isAuthenticated, isInitializing, router, segments]);
 
   if (isInitializing) {
     return (

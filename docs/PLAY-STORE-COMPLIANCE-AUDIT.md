@@ -31,7 +31,7 @@ Declare these exact items in Google Play Console (**App content → Data safety*
 | Data Category | Data Type | Collected | Shared | Purpose | Notes |
 |---|---|---|---|---|---|
 | Personal info | Name | Yes | No | Account management, App functionality | `displayName` / `fullName` stored in MongoDB. |
-| Personal info | Email address | Yes | No | Account management, Fraud prevention | Verified via 6-digit OTP email; never shared with third-party ad networks. |
+| Personal info | Email address | Yes | No | Account management, App functionality | Used for account sign-up and sign-in; never shared with third-party ad networks. |
 | User content | Files, docs, audio, photos (Optional) | Yes (user-initiated) | Yes (Google Gemini API on explicit consent) | App functionality (Smart Capture AI extraction) | Sent only when user accepts AI Consent and triggers Smart Capture. |
 | App activity | Tasks, reminders & preferences | Yes | No | App functionality | Synced across devices with MongoDB Atlas. |
 | Security practices | Data encrypted in transit | Yes (HTTPS/TLS required in production) | — | — | Deploy backend behind TLS (`https://api.<domain>`) before building Play release AAB. |
@@ -58,12 +58,11 @@ Declare these exact items in Google Play Console (**App content → Data safety*
 1. **Deploy Production Backend Over HTTPS:**
    - Replace `EXPO_PUBLIC_API_URL=http://10.234.155.7:4000/api/v1` in production EAS environment (`eas secret:create` or `eas.json` env) with your live TLS backend URL (`https://api.<yourdomain>.com/api/v1`). Android releases block cleartext HTTP traffic by default.
    - Verify `https://api.<yourdomain>.com/privacy`, `/terms`, and `/delete-account` load cleanly over HTTPS and paste those URLs into Play Console **Store listing** & **Data safety**.
-   - Configure production Gmail/SMTP or dedicated transactional SMTP provider credentials on the production backend server.
 2. **Generate Production Upload Key / Build Signed AAB:**
    - Run `eas build --platform android --profile production` (recommended — EAS manages Play App Signing upload keystore automatically), or provide a release upload keystore via `MOMENTUM_UPLOAD_STORE_FILE` / `MOMENTUM_UPLOAD_STORE_PASSWORD` in Gradle.
    - Never upload an APK/AAB signed with `debug.keystore`.
-3. **Create a Reviewer Demo Account (If Providing Non-OTP Reviewer Access):**
-   - Provide a pre-verified demo email and password in Play Console **App access → All or some functionality is restricted**, along with exact tap paths for Sign In, Home Dashboard swipe actions, Smart Capture AI extraction, and Profile → Delete Account.
+3. **Create a Reviewer Demo Account:**
+   - Provide a demo email and password in Play Console **App access → All or some functionality is restricted**, along with exact tap paths for Sign In, Home Dashboard swipe actions, Smart Capture AI extraction, and Profile → Delete Account.
 4. **Play Console Legal & Testing Gates:**
    - Complete **IARC Content Rating**, **Target Audience**, and **EEA/UK Trader Status** declarations in Play Console.
    - If publishing from a personal Google Play developer account created after Nov 2023, complete the **12-tester / 14-day closed testing** track before applying for Production access.
