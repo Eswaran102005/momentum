@@ -15,6 +15,9 @@
     "@aws-sdk/s3-request-presigner": "^3.1184.0",
     "@google/genai": "^3.7.0",
     "@momentum/shared": "*",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.15.0",
     "@types/nodemailer": "^8.0.2",
     "cors": "^2.8.6",
     "dotenv": "^16.4.7",
@@ -26,16 +29,13 @@
     "nodemailer": "^10.6.3",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
+    "typescript": "~6.0.3",
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@types/cors": "^2.8.19",
-    "@types/express": "^5.0.6",
-    "@types/node": "^22.15.0",
     "@types/supertest": "^7.2.1",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15",
-    "typescript": "~6.0.3",
     "vitest": "^3.2.4"
   }
 }
