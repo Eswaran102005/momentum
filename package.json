@@ -1,0 +1,31 @@
+{
+  "name": "momentum-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "MOMENTUM — Your Life, Under Control. Personal life-management platform.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev --workspace=@momentum/backend",
+    "dev:mobile": "npm run build --workspace=@momentum/shared && npm run start --workspace=@momentum/mobile",
+    "dev:admin": "npm run dev --workspace=@momentum/admin",
+    "build": "npm run build --workspace=@momentum/shared && npm run build --workspace=@momentum/backend && npm run build --workspace=@momentum/admin",
+    "postinstall": "npm run build --workspace=@momentum/shared",
+    "typecheck": "npm run typecheck --workspace=@momentum/shared && npm run typecheck --workspace=@momentum/backend && npm run typecheck --workspace=@momentum/mobile && npm run typecheck --workspace=@momentum/admin",
+    "lint": "eslint .",
+    "test": "npm run test --workspace=@momentum/shared && npm run test --workspace=@momentum/backend && npm run test --workspace=@momentum/mobile"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}
+
